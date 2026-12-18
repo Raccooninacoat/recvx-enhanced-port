@@ -916,7 +916,19 @@ int enemy_rec_scripted(int slot)
     if (scan_gen != enemy_room_gen) scan_script();
     return (rec_any[slot] & (REC_EVENT | REC_HP | REC_WORK)) != 0;
 }
-
+/* no spiders (3, 23); no dogs (4) except scripted ones; a kill some code waits for stays */
+static void remove_pests(void)
+{
+    int k;
+    for (k = 0; k < rom->ene_n && k < 128; k++) {
+        int id = ene[k].id;
+        if (!(ene[k].flg & 1) || (id != 3 && id != 4 && id != 23)) continue;
+        if (kill_gated[k] || (id == 4 && (rec_any[k] & (REC_EVENT | REC_SHOWN | REC_WORK)))) continue;
+        ene[k].stflg |= 0x41000000;   /* not run or drawn; 0x40000000 survives a script's "show" */
+        ene[k].flg &= ~8;             /* not hittable */
+        host_log("removed enemy: record %d, id %d, scripted %d\n", k, id, rec_any[k]);
+    }
+}
 /* ---------------------------------------------------------------- the room load (room.c bhFinishRoom) */
 void emodel_room(void);                 /* enemymdl_glue.c */
 void enemy_room_finished(void)
@@ -930,6 +942,7 @@ void enemy_room_finished(void)
     itemmdl_room();   /* "Show Randomized Item Models" (itemmdl_glue.c) */
     o = enemy_opts();
     scan_script();   /* (it only reads the script: co-op ownership, the test aids) */
+        remove_pests();
     enemy_room_hash();
     {   /* the partner's of this room file, if it came before our load */
         int h;
