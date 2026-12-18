@@ -942,7 +942,7 @@ void enemy_room_finished(void)
     itemmdl_room();   /* "Show Randomized Item Models" (itemmdl_glue.c) */
     o = enemy_opts();
     scan_script();   /* (it only reads the script: co-op ownership, the test aids) */
-        remove_pests();
+    remove_pests();
     enemy_room_hash();
     {   /* the partner's of this room file, if it came before our load */
         int h;
