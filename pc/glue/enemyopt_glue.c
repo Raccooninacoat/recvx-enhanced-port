@@ -923,7 +923,7 @@ static void remove_pests(void)
     for (k = 0; k < rom->ene_n && k < 128; k++) {
         int id = ene[k].id;
         if (!(ene[k].flg & 1) || (id != 3 && id != 4 && id != 23)) continue;
-        if (kill_gated[k] || (id == 4 && (rec_any[k] & (REC_EVENT | REC_SHOWN | REC_WORK)))) continue;
+        if (kill_gated[k] || (id == 4 && (rec_any[k] & (REC_EVENT | REC_SHOWN | REC_WORK)))) { host_log("kept enemy: record %d, id %d, kill-gated %d, scripted %d\n", k, id, kill_gated[k], rec_any[k]); continue; }
         ene[k].stflg |= 0x41000000;   /* not run or drawn; 0x40000000 survives a script's "show" */
         ene[k].flg &= ~8;             /* not hittable */
         host_log("removed enemy: record %d, id %d, scripted %d\n", k, id, rec_any[k]);
